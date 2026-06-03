@@ -1,6 +1,14 @@
 @import "tailwindcss";
 
 :root {
+  /*
+   * This app is light-theme only (no `dark:` classes anywhere; every surface
+   * is a hardcoded white card). Declaring color-scheme:light pins native form
+   * controls — and their open <option> lists — to the light system palette so
+   * a phone in OS dark mode renders dark glyphs on our white fields instead of
+   * the unreadable light system color. Reported by a member on Android (MIUI).
+   */
+  color-scheme: light;
   --background: #ffffff;
   --foreground: #171717;
 }
@@ -12,12 +20,13 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/*
+ * No dark-mode override on purpose. The Next.js template shipped a
+ * prefers-color-scheme:dark block that flipped --foreground light; combined
+ * with hardcoded white surfaces it produced light text on white for any
+ * inherited-color element on phones in dark mode. The app has no dark theme,
+ * so we keep a single light palette across all OS settings.
+ */
 
 body {
   background: var(--background);
@@ -26,13 +35,31 @@ body {
 }
 
 /*
+ * Lock form-control text to dark glyphs regardless of OS color scheme. On
+ * WebKit/Blink, a phone in dark mode renders <input>/<select>/<textarea> value
+ * text in a light -internal-light-dark() system color that a plain `color`
+ * cannot override — only -webkit-text-fill-color wins. color-scheme:light above
+ * already fixes most browsers; this is the belt-and-suspenders for WebViews
+ * (e.g. WeChat) that ignore color-scheme. Verified on a dark-mode device sim.
+ */
+input,
+textarea,
+select {
+  color: #171717;
+  -webkit-text-fill-color: #171717;
+}
+
+/*
  * Darker placeholder text for legibility. Browser/Tailwind defaults are ~#a9a9a9
  * (contrast ~2.5:1, hard to read for low-vision users — reported at a club meeting).
  * gray-600 on white is ~7:1 (passes WCAG AA), still clearly lighter than the
  * entered text (gray-900). opacity:1 stops Firefox/Tailwind from re-fading it.
+ * -webkit-text-fill-color is restated here so it isn't inherited as #171717
+ * from the rule above (text-fill-color inherits; placeholders must stay gray).
  */
 input::placeholder,
 textarea::placeholder {
   color: #4b5563;
+  -webkit-text-fill-color: #4b5563;
   opacity: 1;
 }
