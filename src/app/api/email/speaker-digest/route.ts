@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
     if (!result.ok) {
       return NextResponse.json({ error: result.error || 'Send failed' }, { status: 502 });
     }
-    // Record under the ballot's speaker_name (the same key the scheduled 8 PM
+    // Record under the ballot's speaker_name (the same key the scheduled 9 PM
     // send checks) so a manual send is not duplicated by the cron.
     await recordDigestSent(meeting_id, speaker_name, member.email);
     return NextResponse.json({ ok: true, id: result.id, to: member.email, count: evaluations.length });

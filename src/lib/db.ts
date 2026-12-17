@@ -95,7 +95,7 @@ export async function initializeDatabase() {
   `;
 
   // Records which speaker digests have already been emailed, so the scheduled
-  // 8 PM send (and any manual resend) never double-sends to a speaker.
+  // 9 PM send (and any manual resend) never double-sends to a speaker.
   // UNIQUE(meeting_id, speaker_name) is the dedup key; ON DELETE CASCADE clears
   // the log when the meeting is purged.
   await sql`

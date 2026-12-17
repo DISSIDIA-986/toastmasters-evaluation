@@ -17,17 +17,17 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Scheduled speaker-digest send — Nelson's call: Option 2 (one consolidated
- * email per speaker), automatically at 8 PM after the meeting.
+ * email per speaker), automatically at 9 PM after the meeting.
  *
  * Unattended trigger: an external scheduler (cron-job.org, timezone-aware) hits
- * this every Tuesday at 20:00 America/Edmonton with `Authorization: Bearer
+ * this every Tuesday at 21:00 America/Edmonton with `Authorization: Bearer
  * ${CRON_SECRET}`. We reject anything else so it can't be fired externally to
  * spam members. The local-hour gate (isSendHour) is a second guard: the
- * unattended path only sends at 8 PM local even if the trigger misfires.
+ * unattended path only sends at 9 PM local even if the trigger misfires.
  *
  * Admin / test overrides (still require CRON_SECRET):
  *  - `?date=YYYY-MM-DD` targets a specific meeting instead of "today", and
- *    bypasses the 8 PM gate (an explicit date is a deliberate catch-up/re-send,
+ *    bypasses the 9 PM gate (an explicit date is a deliberate catch-up/re-send,
  *    not the unattended path).
  *  - `?dryRun=1` reports who WOULD be emailed without sending or logging.
  *
@@ -63,7 +63,7 @@ export async function GET(request: NextRequest) {
   const { dateIso: todayIso, hour } = edmontonNow();
   const dateIso = dateParam || todayIso;
 
-  // The 8 PM gate guards only the unattended path. An explicit ?date is a
+  // The 9 PM gate guards only the unattended path. An explicit ?date is a
   // deliberate admin/test trigger and runs immediately.
   if (!dateParam && !isSendHour()) {
     return NextResponse.json({ skipped: 'not send hour', local_hour: hour });

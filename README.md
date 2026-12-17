@@ -19,8 +19,8 @@ Built with Next.js (App Router) + TypeScript, Postgres (Neon, via
   list, so names stay consistent.
 - **Functionary reports** — Ah-Um Counter, Grammarian, Timer, and General
   Evaluator reports per meeting.
-- **Automatic speaker digests at 8 PM** — after each Tuesday meeting, every
-  speaker is emailed one consolidated digest of all their feedback at 8 PM club
+- **Automatic speaker digests at 9 PM** — after each Tuesday meeting, every
+  speaker is emailed one consolidated digest of all their feedback at 9 PM club
   time. Idempotent: re-runs and late ballots never double-send.
 - **Exec-only admin** — sign-in gates the admin dashboard, roster, and reporting.
 - **Data retention** — meetings (and their evaluations/reports) past the
@@ -69,10 +69,10 @@ for the shape.
 After each meeting, `GET /api/cron/send-digests` bundles that day's ballots by
 speaker and emails each matched member one digest.
 
-- **Trigger**: every Tuesday 20:00 `America/Edmonton`, an external timezone-aware
+- **Trigger**: every Tuesday 21:00 `America/Edmonton`, an external timezone-aware
   scheduler ([cron-job.org](https://cron-job.org)) calls the endpoint with
   `Authorization: Bearer <CRON_SECRET>`. The endpoint re-checks the local hour as
-  a second guard. (Vercel's native cron can't hit exactly 8 PM year-round on the
+  a second guard. (Vercel's native cron can't hit exactly 9 PM year-round on the
   Hobby plan, which caps crons at once per day — hence the external scheduler.)
 - **Idempotent**: the `digest_log` table (`UNIQUE(meeting_id, speaker_name)`)
   ensures no speaker is emailed twice, even across re-fires, late ballots, or a
@@ -81,7 +81,7 @@ speaker and emails each matched member one digest.
   matches an active roster member are auto-sent. Guests, ambiguous, or misspelled
   names are skipped for the admin to send manually from the dashboard.
 - **Admin re-send / preview**: `?date=YYYY-MM-DD` sends a specific past meeting's
-  digests on demand (bypasses the 8 PM gate); `?dryRun=1` previews recipients
+  digests on demand (bypasses the 9 PM gate); `?dryRun=1` previews recipients
   without sending. Both still require `CRON_SECRET`.
 
 ## Data retention
@@ -93,7 +93,7 @@ retention window; `ON DELETE CASCADE` clears their evaluations and reports.
 
 Deployed on Vercel. Set the environment variables above in the Vercel project,
 run `npm run db:init` once against the production database, and configure the
-cron-job.org trigger for the 8 PM digest. The weekly purge runs from
+cron-job.org trigger for the 9 PM digest. The weekly purge runs from
 `vercel.json`'s `crons`.
 
 ## Tech notes

@@ -1,23 +1,23 @@
 /**
  * Timing for the scheduled speaker-digest send (Nelson's request: one email per
- * speaker, automatically at 8 PM after the meeting).
+ * speaker, automatically at 9 PM after the meeting).
  *
  * Pure + side-effect free so the DST logic is unit-testable without a clock.
  */
 import { CLUB_TIME_ZONE } from './date';
 
-/** 8 PM in the club's local timezone — when digests go out. */
-export const SEND_HOUR = 20;
+/** 9 PM in the club's local timezone — when digests go out. */
+export const SEND_HOUR = 21;
 
 /**
  * The club's LOCAL calendar date (YYYY-MM-DD) and hour (0-23) for an instant.
  *
  * Why this exists: Vercel Cron fires in UTC and a single schedule cannot mean
- * "8 PM America/Edmonton" year-round — 8 PM is 02:00 UTC in summer (MDT) and
- * 03:00 UTC in winter (MST). The cron therefore fires at BOTH hours and the
+ * "9 PM America/Edmonton" year-round — 9 PM is 03:00 UTC in summer (MDT) and
+ * 04:00 UTC in winter (MST). The cron therefore fires at BOTH hours and the
  * handler sends only on the firing whose LOCAL hour equals SEND_HOUR. That
- * pins the send to exactly 8 PM local across daylight-saving changes. (A
- * timezone-aware external scheduler hitting the endpoint once at 20:00 local
+ * pins the send to exactly 9 PM local across daylight-saving changes. (A
+ * timezone-aware external scheduler hitting the endpoint once at 21:00 local
  * also passes the gate, so the trigger is interchangeable.)
  */
 export function edmontonNow(now: Date = new Date()): { dateIso: string; hour: number } {
@@ -35,7 +35,7 @@ export function edmontonNow(now: Date = new Date()): { dateIso: string; hour: nu
   return { dateIso: `${get('year')}-${get('month')}-${get('day')}`, hour };
 }
 
-/** True only when it's the send hour (8 PM) in the club's timezone. */
+/** True only when it's the send hour (9 PM) in the club's timezone. */
 export function isSendHour(now: Date = new Date()): boolean {
   return edmontonNow(now).hour === SEND_HOUR;
 }

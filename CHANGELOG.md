@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/); this project uses semver.
 
+## [Unreleased]
+
+### Changed
+- Speaker digests now go out at 9 PM club time (was 8 PM) so late ballots from
+  the meeting are in before the send. `SEND_HOUR` is 21 and the cron-job.org
+  trigger fires Tuesday 21:00 `America/Edmonton`.
+
 ## [0.2.3] - 2026-05-27
 
 ### Added

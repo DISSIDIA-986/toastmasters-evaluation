@@ -7,7 +7,7 @@ Guidance for Claude Code (claude.ai/code) working in this repository.
 A Next.js (App Router) + TypeScript web app for the Spoken Word Toastmasters
 club. Meeting organizers create a meeting, share a link/QR code, members submit
 evaluations from their phones, and each speaker is automatically emailed a
-single consolidated digest of their feedback at 8 PM after the meeting.
+single consolidated digest of their feedback at 9 PM after the meeting.
 
 Deployed on Vercel. Postgres via `@vercel/postgres` (Neon). Email via Resend.
 Auth via signed (jose) session cookies. No ORM; SQL is hand-written with
@@ -49,7 +49,7 @@ once per environment after wiring `POSTGRES_URL`. (Earlier versions called
   `renderSpeakerDigest` (pure, unit-testable). `emailFrom()` reads
   `EMAIL_FROM`; replies are routed via `REPLY_TO` to the club's Gmail.
 - `digest-schedule.ts` — pure `edmontonNow()` / `isSendHour()` helpers.
-  The 8 PM gate the cron endpoint uses; tested without a clock mock.
+  The 9 PM gate the cron endpoint uses; tested without a clock mock.
 - `retention.ts` — pure `RETENTION_DAYS`, `retentionCutoffIso`, `isExpired`.
 - `date.ts` — meeting-date formatting helpers (`CLUB_TIME_ZONE`,
   `formatMeetingDateLong`, etc.). Postgres DATE handling is timezone-aware so
@@ -74,7 +74,7 @@ are public.
 - `GET /api/reports/[meetingId]` and CRUD on `ah-um`, `grammarian`, `timer`, `general-evaluator`.
 - `POST /api/email/speaker-digest` — admin manual per-speaker send (with explicit `member_id` chosen by the admin; records to `digest_log` so the auto-send won't duplicate).
 - `GET /api/cron/purge` — Vercel Cron weekly (`0 11 * * 1`). `Authorization: Bearer ${CRON_SECRET}`.
-- `GET /api/cron/send-digests` — scheduled 8 PM speaker digest. Triggered by an external timezone-aware scheduler (cron-job.org) at Tuesday 20:00 America/Edmonton, also gated by `isSendHour`. Admin overrides: `?date=YYYY-MM-DD` (specific meeting, bypasses the 8 PM gate) and `?dryRun=1` (preview without sending). Always requires `CRON_SECRET`.
+- `GET /api/cron/send-digests` — scheduled 9 PM speaker digest. Triggered by an external timezone-aware scheduler (cron-job.org) at Tuesday 21:00 America/Edmonton, also gated by `isSendHour`. Admin overrides: `?date=YYYY-MM-DD` (specific meeting, bypasses the 9 PM gate) and `?dryRun=1` (preview without sending). Always requires `CRON_SECRET`.
 
 ### Components (`src/components/`)
 
@@ -126,7 +126,7 @@ are public.
 3. **Env vars** required (see `.env.example`): `POSTGRES_URL` (+ family),
    `ADMIN_PASSWORD`, `COOKIE_SECRET` (≥16 chars), `CRON_SECRET`,
    `RESEND_API_KEY`, `EMAIL_FROM`, `REPLY_TO`.
-4. **Vercel plan is Hobby** — crons capped at once per day. The 8 PM digest
+4. **Vercel plan is Hobby** — crons capped at once per day. The 9 PM digest
    therefore can't be a native twice-daily Vercel cron; it's driven by an
    external timezone-aware scheduler (cron-job.org). If the project ever
    moves to Pro, re-adding `{ path:'/api/cron/send-digests', schedule:'0 2,3 * * *' }`
@@ -140,6 +140,6 @@ are public.
 
 Push to `master` → Vercel deploys production. Env vars are managed in the
 Vercel dashboard. After any schema change, run `npm run db:init` against
-the target environment (idempotent). The 8 PM digest trigger lives in
+the target environment (idempotent). The 9 PM digest trigger lives in
 cron-job.org with `Authorization: Bearer ${CRON_SECRET}`; the weekly purge
 runs from `vercel.json`'s `crons`.
